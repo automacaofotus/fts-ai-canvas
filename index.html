@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Fotus AI Canvas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bl:#204B62;--nv:#112E3E;--yw:#FBBA20;--yd:#D09C21;
+  --tx:#252525;--md:#666;--br:#e2e8ed;--bg:#f0f2f5;
+}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+
+/* ===== WIZARD ===== */
+.wov{position:fixed;inset:0;background:rgba(17,46,62,.78);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.wov.hide{display:none}
+.wbox{background:#fff;border-radius:18px;width:880px;max-width:96vw;max-height:93vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.35)}
+.whd{background:var(--nv);padding:16px 26px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.whd-l{display:flex;align-items:center;gap:12px}
+.whd img{height:30px;filter:brightness(0) invert(1);opacity:.88}
+.whd-t h2{color:#fff;font-size:16px;font-weight:700;margin:0}
+.whd-t p{color:rgba(255,255,255,.55);font-size:12px;margin:2px 0 0}
+.wxbtn{background:none;border:none;color:rgba(255,255,255,.5);font-size:24px;cursor:pointer;line-height:1;padding:2px 6px;transition:color .15s}
+.wxbtn:hover{color:#fff}
+.wprg{background:rgba(255,255,255,.15);height:4px;flex-shrink:0}
+.wprgb{height:4px;background:var(--yw);transition:width .4s}
+.wbdy{display:flex;flex:1;overflow:hidden;min-height:0}
+.wlft{width:265px;flex-shrink:0;border-right:1px solid var(--br);overflow-y:auto;padding:20px 18px;background:#fafcfe;display:flex;flex-direction:column;gap:14px}
+.wlcard{background:#fff;border:1.5px solid var(--br);border-radius:10px;padding:12px 14px}
+.wlcard h4{font-size:12px;font-weight:700;color:var(--bl);margin-bottom:4px}
+.wlcard p{font-size:11.5px;color:var(--md);line-height:1.55}
+.wslbl{font-size:10px;font-weight:700;color:var(--md);text-transform:uppercase;letter-spacing:.5px}
+.wslist{display:flex;flex-direction:column;gap:7px}
+.wsitem{background:#fff;border:1.5px solid var(--br);border-radius:9px;padding:9px 11px;font-size:11.5px;color:var(--tx);line-height:1.55;cursor:pointer;transition:all .18s}
+.wsitem:hover{border-color:var(--yw);background:#fffdf4}
+.wsitem.ctx{border-left:3px solid var(--yw)}
+.wctxwarn{background:#fff8e1;border:1.5px solid var(--yw);border-radius:10px;padding:10px 12px;font-size:11.5px;color:#7a5a00;line-height:1.55}
+.wrgt{flex:1;padding:24px 26px;display:flex;flex-direction:column;overflow-y:auto;min-height:0}
+.wbdg{display:inline-flex;align-items:center;background:var(--yw);color:var(--nv);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px;width:fit-content}
+.wttl{font-size:22px;font-weight:800;color:var(--bl);margin-bottom:4px;line-height:1.2}
+.wsub{font-size:13px;color:var(--md);margin-bottom:14px;line-height:1.5}
+.wta{width:100%;flex:1;min-height:200px;border:1.5px solid var(--br);border-radius:10px;font-family:inherit;font-size:14px;color:var(--tx);padding:14px;resize:vertical;outline:none;line-height:1.7;transition:border-color .2s,background .2s}
+.wta:focus{border-color:var(--yw);background:#fffdf5}
+.wta::placeholder{color:#ccc;font-style:italic}
+.wchar{font-size:11px;color:var(--md);margin-top:5px;text-align:right}
+.wft{padding:14px 26px;border-top:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#fff}
+.wdots{display:flex;gap:6px;align-items:center}
+.wdot{width:8px;height:8px;border-radius:50%;background:var(--br);transition:all .25s;cursor:pointer}
+.wdot.dn{background:var(--bl)}
+.wdot.ac{background:var(--yw);width:20px;border-radius:4px}
+.wft-r{display:flex;align-items:center;gap:10px}
+.wskip{background:none;border:none;color:var(--md);font-size:12.5px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:2px}
+.wskip:hover{color:var(--tx)}
+.wback{padding:8px 18px;border:2px solid var(--br);background:#fff;color:var(--md);font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;font-family:inherit;transition:all .15s}
+.wback:hover{border-color:var(--md)}
+.wnxt{padding:8px 22px;background:var(--yw);border:2px solid var(--yw);color:var(--nv);font-size:13px;font-weight:700;border-radius:8px;cursor:pointer;font-family:inherit;transition:all .15s}
+.wnxt:hover{background:var(--yd);border-color:var(--yd)}
+.wfin{padding:8px 22px;background:var(--bl);border:2px solid var(--bl);color:#fff;font-size:13px;font-weight:700;border-radius:8px;cursor:pointer;font-family:inherit;transition:all .15s}
+.wfin:hover{background:var(--nv);border-color:var(--nv)}
+
+/* ===== HEADER ===== */
+.hdr{background:#fff;border-bottom:3px solid var(--yw);padding:12px 36px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,.07);position:sticky;top:0;z-index:100}
+.hdr-logo img{height:40px;object-fit:contain}
+.hdr-t{text-align:center}
+.hdr-t h1{font-size:21px;font-weight:800;color:var(--bl)}
+.hdr-t p{font-size:12px;color:var(--md);margin-top:1px}
+.hdr-a{display:flex;gap:8px}
+.ibtn{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--br);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--bl);transition:all .18s}
+.ibtn:hover{background:var(--bl);color:#fff;border-color:var(--bl)}
+.ibtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+
+/* ===== META BAR ===== */
+.meta{background:#fff;border-bottom:1px solid var(--br);padding:0 36px;display:flex;gap:24px;flex-wrap:wrap}
+.mf{display:flex;align-items:center;gap:6px;padding:9px 0;font-size:13px}
+.mf strong{color:var(--bl);font-weight:600;white-space:nowrap}
+.mf input{border:none;outline:none;font-family:inherit;font-size:13px;color:var(--md);background:transparent;min-width:130px;border-bottom:1.5px solid transparent;transition:border-color .2s;padding:2px 3px}
+.mf input:focus{border-bottom-color:var(--yw);color:var(--tx)}
+.mf input::placeholder{color:#bbb;font-style:italic}
+
+/* ===== TABS ===== */
+.tabs{padding:14px 36px 0;display:flex;align-items:flex-end;gap:6px}
+.taba{background:var(--bl);color:#fff;padding:7px 16px;border-radius:7px 7px 0 0;font-size:12px;font-weight:600;border:none;font-family:inherit}
+.tabn{background:var(--yw);color:var(--nv);padding:7px 14px;border-radius:7px 7px 0 0;font-size:12px;font-weight:700;cursor:pointer;border:none;font-family:inherit}
+.tabn:hover{background:var(--yd)}
+
+/* ===== CANVAS ===== */
+.cw{padding:0 36px 36px}
+.cc{background:#fff;border:1.5px solid var(--br);border-radius:0 8px 8px 8px;overflow:hidden;box-shadow:0 4px 20px rgba(32,75,98,.06)}
+.rt{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-bottom:1.5px solid var(--br)}
+.rb{display:grid;grid-template-columns:1fr 1fr 1fr}
+.card{padding:20px 20px 16px;min-height:280px;position:relative;border-right:1.5px solid var(--br);display:flex;flex-direction:column;background:#fff;transition:background .15s}
+.card:hover{background:#f8fbfd}
+.nobr{border-right:none}
+.cbdg{display:inline-flex;align-items:center;background:var(--yw);color:var(--nv);font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;margin-bottom:9px;text-transform:uppercase;letter-spacing:.4px;width:fit-content}
+.cttl{font-size:15px;font-weight:700;color:var(--bl);line-height:1.3}
+.csub{font-size:11px;font-weight:500;color:var(--yd);margin-top:3px}
+.chnt{font-size:11.5px;color:var(--md);margin-top:8px;line-height:1.6}
+.cnum{position:absolute;bottom:52px;right:14px;font-size:88px;font-weight:900;color:var(--bl);opacity:.055;line-height:1;pointer-events:none;user-select:none}
+.cta{width:100%;flex:1;min-height:90px;border:1.5px solid transparent;outline:none;resize:vertical;font-family:inherit;font-size:13px;color:var(--tx);background:transparent;margin-top:10px;line-height:1.7;border-radius:6px;padding:4px 2px;transition:border-color .2s,background .2s}
+.cta:focus{border-color:var(--yw);background:#fffdf5;padding:4px 6px}
+.cta::placeholder{color:#ccc;font-style:italic}
+.cft{margin-top:auto;padding-top:10px}
+.aibtn{display:inline-flex;align-items:center;gap:5px;background:#edf2f6;border:1.5px solid #d5e1ea;color:var(--bl);font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;cursor:pointer;transition:all .18s;font-family:inherit}
+.aibtn:hover{background:var(--bl);color:#fff;border-color:var(--bl)}
+.aibtn:disabled{opacity:.5;cursor:wait}
+
+/* ===== PAGE FOOTER ===== */
+.pft{background:#fff;border-top:1.5px solid var(--br);padding:22px 36px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.fnote{font-size:12px;color:var(--md);max-width:500px;line-height:1.6}
+.fbtns{display:flex;gap:12px}
+.bto{display:flex;align-items:center;gap:7px;padding:10px 22px;border:2px solid var(--bl);background:#fff;color:var(--bl);font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;font-family:inherit;transition:all .18s}
+.bto:hover{background:var(--bl);color:#fff}
+.bts{display:flex;align-items:center;gap:7px;padding:10px 22px;background:var(--yw);border:2px solid var(--yw);color:var(--nv);font-size:13px;font-weight:700;border-radius:8px;cursor:pointer;font-family:inherit;transition:all .18s}
+.bts:hover{background:var(--yd);border-color:var(--yd)}
+
+/* ===== SITE FOOTER ===== */
+.sft{background:var(--nv);color:rgba(255,255,255,.4);text-align:center;padding:22px;font-size:12px}
+.sft img{height:28px;display:block;margin:0 auto 10px;filter:brightness(0) invert(1);opacity:.8}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bl);color:#fff;padding:12px 24px;border-radius:30px;font-size:13px;font-weight:600;opacity:0;transition:all .35s;z-index:9999;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.2);white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== MODAL META ===== */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;align-items:center;justify-content:center}
+.mbg.open{display:flex}
+.mbox{background:#fff;border-radius:16px;padding:32px;width:460px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.mbox h2{font-size:18px;font-weight:700;color:var(--bl);margin-bottom:20px}
+.mfl{margin-bottom:16px}
+.mfl label{display:block;font-size:11px;font-weight:700;color:var(--bl);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.mfl input{width:100%;padding:10px 14px;border:1.5px solid var(--br);border-radius:8px;font-family:inherit;font-size:14px;color:var(--tx);outline:none;transition:border-color .2s}
+.mfl input:focus{border-color:var(--yw)}
+.mbt{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+.mcnl{padding:9px 18px;border:2px solid var(--br);background:#fff;color:var(--md);font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;font-family:inherit}
+.mok{padding:9px 18px;background:var(--yw);border:2px solid var(--yw);color:var(--nv);font-size:13px;font-weight:700;border-radius:8px;cursor:pointer;font-family:inherit}
+
+/* ===== PRINT ===== */
+@media print{
+  .wov,.hdr-a,.tabs,.pft,.sft,.toast,.mbg,.tabn,.aibtn,.cnum{display:none!important}
+  .hdr{position:static!important;box-shadow:none!important}
+  .cw{padding:0!important}
+  .cc{border:1px solid #ccc!important;border-radius:0!important;box-shadow:none!important}
+  .card{min-height:180px!important;page-break-inside:avoid}
+  .cta{resize:none!important;border:none!important;background:transparent!important;padding:2px 0!important}
+  .cbdg,.cttl{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="F_toast"></div>
+
+<!-- MODAL META -->
+<div class="mbg" id="F_mbg" onclick="if(event.target===this)F.closeModal()">
+  <div class="mbox">
+    <h2>&#9998; Informações do projeto</h2>
+    <div class="mfl"><label>Nome do projeto</label><input id="F_mproj" type="text" placeholder="Ex: Projeto Solar IA"></div>
+    <div class="mfl"><label>Autor(a)</label><input id="F_mauth" type="text" placeholder="Seu nome completo"></div>
+    <div class="mfl"><label>E-mail</label><input id="F_memail" type="email" placeholder="seu@email.com"></div>
+    <div class="mbt">
+      <button class="mcnl" onclick="F.closeModal()">Cancelar</button>
+      <button class="mok" onclick="F.saveModal()">&#10003; Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- WIZARD -->
+<div class="wov" id="F_wizard">
+  <div class="wbox">
+    <div class="whd">
+      <div class="whd-l">
+        <img src="https://fotus.com.br/wp-content/uploads/2022/04/logo-1.png" alt="Fotus" onerror="this.style.display='none'">
+        <div class="whd-t">
+          <h2>Comece seu Fotus AI Canvas</h2>
+          <p id="F_wlabel">Etapa 1 de 7</p>
+        </div>
+      </div>
+      <button class="wxbtn" onclick="F.closeWiz()" title="Pular e ir para o canvas">&times;</button>
+    </div>
+    <div class="wprg"><div class="wprgb" id="F_wprog" style="width:14.28%"></div></div>
+    <div class="wbdy">
+      <div class="wlft" id="F_wleft"></div>
+      <div class="wrgt">
+        <div class="wbdg" id="F_wbdg">&#9679; Etapa 1</div>
+        <div class="wttl" id="F_wttl">Problema</div>
+        <div class="wsub" id="F_wsub">Descreva o problema do negócio</div>
+        <textarea class="wta" id="F_wta" placeholder="Descreva aqui..." oninput="F.wchr()"></textarea>
+        <div class="wchar"><span id="F_wchar">0</span> caracteres</div>
+      </div>
+    </div>
+    <div class="wft">
+      <div class="wdots" id="F_wdots"></div>
+      <div class="wft-r">
+        <button class="wskip" onclick="F.closeWiz()">Pular wizard</button>
+        <button class="wback" id="F_wback" onclick="F.prev()" style="display:none">&#8592; Voltar</button>
+        <button class="wnxt" id="F_wnxt" onclick="F.next()">Próximo &#8594;</button>
+        <button class="wfin" id="F_wfin" onclick="F.closeWiz()" style="display:none">&#10003; Ver Canvas</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-logo">
+    <img src="https://fotus.com.br/wp-content/uploads/2022/04/logo-1.png" alt="Fotus"
+      onerror="this.outerHTML='<b style=\'font-size:20px;color:#204B62\'>FOTUS</b>'">
+  </div>
+  <div class="hdr-t">
+    <h1>Fotus AI Canvas</h1>
+    <p>Um framework estratégico para negócios com AI</p>
+  </div>
+  <div class="hdr-a">
+    <button class="ibtn" title="Editar informações do projeto" onclick="F.openModal()">
+      <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </button>
+    <button class="ibtn" title="Reabrir wizard" onclick="F.openWiz()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </button>
+    <button class="ibtn" title="Baixar em PDF" onclick="F.pdf()">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+    <button class="ibtn" title="Salvar dados" onclick="F.save()">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- META BAR -->
+<div class="meta">
+  <div class="mf"><strong>Nome do projeto:</strong><input id="F_pname" placeholder="Clique para editar..." oninput="F.autosave()"></div>
+  <div class="mf"><strong>Autor(a):</strong><input id="F_pauth" placeholder="Clique para editar..." oninput="F.autosave()"></div>
+  <div class="mf"><strong>E-mail:</strong><input id="F_pemail" type="email" placeholder="Clique para editar..." oninput="F.autosave()"></div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="taba">CANVAS 1 &times;</button>
+  <button class="tabn" onclick="F.toast('Múltiplos canvas em breve!')">+ NOVO</button>
+</div>
+
+<!-- CANVAS GRID -->
+<div class="cw"><div class="cc">
+
+  <!-- LINHA SUPERIOR: Etapas 1, 2, 3, 4 -->
+  <div class="rt">
+
+    <div class="card">
+      <div class="cbdg">&#9679; Etapa 1</div>
+      <div class="cttl">Problema</div>
+      <div class="csub">Descreva o problema do negócio</div>
+      <div class="chnt">Quem, quando e onde este problema acontece? Por que é relevante?</div>
+      <textarea class="cta" id="box1" placeholder="Descreva aqui..." oninput="F.autosave()"></textarea>
+      <div class="cnum">1</div>
+      <div class="cft"><button class="aibtn" onclick="F.ai('box1','problema')">&#10022; Sugestão AI</button></div>
+    </div>
+
+    <div class="card">
+      <div class="cbdg">&#9679; Etapa 2</div>
+      <div class="cttl">Como resolver SEM AI</div>
+      <div class="csub">Descreva o processo atual e solução</div>
+      <div class="chnt">Qual o processo atual? Como você resolveria sem utilizar AI?</div>
+      <textarea class="cta" id="box3" placeholder="Descreva aqui..." oninput="F.autosave()"></textarea>
+      <div class="cnum">2</div>
+      <div class="cft"><button class="aibtn" onclick="F.ai('box3','sem_ai')">&#10022; Sugestão AI</button></div>
+    </div>
+
+    <div class="card">
+      <div class="cbdg">&#9679; Etapa 3</div>
+      <div class="cttl">Como resolver COM AI</div>
+      <div class="csub">Descreva a solução AI by design</div>
+      <div class="chnt">E se pensarmos em usar AI desde a concepção? Qual seria a solução com AI by design?</div>
+      <textarea class="cta" id="box4" placeholder="Descreva aqui..." oninput="F.autosave()"></textarea>
+      <div class="cnum">3</div>
+      <div class="cft"><button class="aibtn" onclick="F.ai('box4','com_ai')">&#10022; Sugestão AI</button></div>
+    </div>
+
+    <div class="card nobr">
+      <div class="cbdg">&#9679; Etapa 4</div>
+      <div class="cttl">Quem é o Cliente?</div>
+      <div class="csub">Descreva as personas e o público-alvo</div>
+      <div class="chnt">Quem será beneficiado? Descreva os perfis, suas dores e contexto de uso.</div>
+      <textarea class="cta" id="box5" placeholder="Descreva aqui..." oninput="F.autosave()"></textarea>
+      <div class="cnum">4</div>
+      <div class="cft"><button class="aibtn" onclick="F.ai('box5','personas')">&#10022; Sugestão AI</button></div>
+    </div>
+
+  </div>
+
+  <!-- LINHA INFERIOR: Etapas 5, 6, 7 -->
+  <div class="rb">
+
+    <div class="card">
+      <div class="cbdg">&#9679; Etapa 5</div>
+      <div class="cttl">Quais dados são necessários?</div>
+      <div class="csub">Liste dados e fontes</div>
+      <div class="chnt">Liste os dados utilizados e quais as suas fontes</div>
+      <textarea class="cta" id="box6" placeholder="Descreva aqui..." oninput="F.autosave()"></textarea>
+      <div class="cnum">5</div>
+      <div class="cft"><button class="aibtn" onclick="F.ai('box6','dados')">&#10022; Sugestão AI</button></div>
+    </div>
+
+    <div class="card">
+      <div class="cbdg">&#9679; Etapa 6</div>
+      <div class="cttl">Quais ferramentas estão envolvidas?</div>
+      <div class="csub">Descreva as ferramentas e tecnologias</div>
+      <div class="chnt">Existem ferramentas prontas? É possível resolver com no-code AI?</div>
+      <textarea class="cta" id="box7" placeholder="Descreva aqui..." oninput="F.autosave()"></textarea>
+      <div class="cnum">6</div>
+      <div class="cft"><button class="aibtn" onclick="F.ai('box7','ferramentas')">&#10022; Sugestão AI</button></div>
+    </div>
+
+    <div class="card nobr">
+      <div class="cbdg">&#9679; Etapa 7</div>
+      <div class="cttl">Indicadores de sucesso</div>
+      <div class="csub">Descreva o(s) indicador(es)</div>
+      <div class="chnt">Liste os indicadores de sucesso para esta iniciativa</div>
+      <textarea class="cta" id="box2" placeholder="Descreva aqui..." oninput="F.autosave()"></textarea>
+      <div class="cnum">7</div>
+      <div class="cft"><button class="aibtn" onclick="F.ai('box2','kpis')">&#10022; Sugestão AI</button></div>
+    </div>
+
+  </div>
+</div></div>
+
+<!-- PAGE FOOTER -->
+<div class="pft">
+  <div class="fnote"><strong>Obs:</strong> Dados salvos automaticamente no navegador. Ao reabrir o arquivo no mesmo navegador, tudo será restaurado. Use <strong>Baixar em PDF</strong> para exportar.</div>
+  <div class="fbtns">
+    <button class="bto" onclick="F.pdf()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Baixar em PDF
+    </button>
+    <button class="bts" onclick="F.save()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Salvar alterações
+    </button>
+  </div>
+</div>
+
+<!-- SITE FOOTER -->
+<div class="sft">
+  <img src="https://fotus.com.br/wp-content/uploads/2022/04/logo-1.png" alt="Fotus" onerror="this.style.display='none'">
+  <div>&copy; 2026 Fotus Distribuidora Solar. Todos os direitos reservados.</div>
+</div>
+
+<script>
+window.F = (function(){
+  var SK = 'fotus_canvas_v5';
+  var IDS = ['box1','box2','box3','box4','box5','box6','box7'];
+  var _at = null;
+  var wizStep = 0;
+  var _aiIdx = {};
+
+  /* ---- STEP DEFINITIONS ---- */
+  var STEPS = [
+    {id:'box1',num:1,title:'Problema',sub:'Descreva o problema do negócio',
+     ph:'Descreva o problema que sua empresa ou cliente enfrenta...',
+     lTitle:'Identifique o problema',
+     lDesc:'Seja específico: quem sofre com o problema, quando e onde ocorre, e por que é urgente resolver agora.'},
+    {id:'box3',num:2,title:'Como resolver SEM AI',sub:'Processo atual e solução',
+     ph:'Descreva como o problema é tratado hoje, sem IA...',
+     lTitle:'Processo atual (sem AI)',
+     lDesc:'Quais etapas manuais, ferramentas e pessoas estão envolvidas no processo atual?'},
+    {id:'box4',num:3,title:'Como resolver COM AI',sub:'Solução AI by design',
+     ph:'Redesenhe a solução usando AI desde o início...',
+     lTitle:'Solução com AI by design',
+     lDesc:'Como a AI pode transformar completamente o processo? Pense em automação, personalização e escala.'},
+    {id:'box5',num:4,title:'Quem é o Cliente?',sub:'Personas e público-alvo',
+     ph:'Liste as personas que serão beneficiadas...',
+     lTitle:'Quem é o Cliente?',
+     lDesc:'Quem será beneficiado? Descreva os perfis, suas dores, expectativas e contexto de uso.'},
+    {id:'box6',num:5,title:'Quais dados são necessários?',sub:'Fontes e tipos de dados',
+     ph:'Liste os dados e fontes necessários...',
+     lTitle:'Dados necessários',
+     lDesc:'Quais dados a solução vai precisar consumir ou gerar? De onde virão essas informações?'},
+    {id:'box7',num:6,title:'Quais ferramentas estão envolvidas?',sub:'Tecnologias e plataformas',
+     ph:'Liste ferramentas, APIs e plataformas de AI...',
+     lTitle:'Ferramentas e tecnologias',
+     lDesc:'Quais plataformas de AI, ferramentas no-code ou APIs você pode usar para implementar a solução?'},
+    {id:'box2',num:7,title:'Indicadores de sucesso',sub:'Descreva o(s) indicador(es)',
+     ph:'Liste os KPIs e métricas de sucesso...',
+     lTitle:'Como medir o sucesso?',
+     lDesc:'Com base em tudo definido, quais métricas mostrarão que o problema foi resolvido com sucesso?'}
+  ];
+
+  /* ---- SUGESTÕES POR BOX ---- */
+  var SUGG = {
+    box1:[
+      'Processo de cotação solar manual demora 5 dias em média, causando perda de 30% das oportunidades de venda.',
+      'Equipe de pós-venda gasta 60% do tempo em tarefas repetitivas de follow-up sem automação ou priorização inteligente.',
+      'Escassez de talentos em tecnologias emergentes impacta a inovação e competitividade da empresa.'
+    ],
+    box2:[
+      'Redução de 60% no tempo de elaboração de propostas em até 3 meses após implementação.',
+      'NPS acima de 70 e redução de churn em 25% dentro de 6 meses após o lançamento.',
+      'Aumento de 30% na taxa de conversão de leads em clientes ativos.'
+    ],
+    box3:[
+      'Elaboração de propostas manuais em planilhas Excel com aprovações por e-mail e ligações telefônicas.',
+      'Acompanhamento pós-venda por ligações periódicas sem automação, dashboards ou alertas proativos.',
+      'Relatórios gerados manualmente todo fim de mês, levando até 2 dias de trabalho por ciclo.'
+    ],
+    box4:[
+      'IA generativa que analisa o perfil do cliente e gera proposta personalizada em menos de 2 minutos.',
+      'Assistente de IA que monitora a geração solar em tempo real e envia relatórios automáticos de performance.',
+      'Chatbot com IA que qualifica leads 24h por dia e agenda visitas sem intervenção humana.'
+    ],
+    box5:[
+      'Integrador solar autônomo (30-45 anos) buscando fechar mais projetos com menos burocracia.',
+      'Gestor de energia de empresa de médio porte que precisa comprovar o ROI do investimento solar.',
+      'Consumidor final (PF/PJ) que quer reduzir conta de energia mas tem dificuldade com a complexidade técnica.'
+    ],
+    box6:[
+      'CRM (leads, histórico de compras, interações), ERP Sankhya (pedidos, NFs, estoque), dados de consumo energético dos clientes.',
+      'Planilhas de cotação histórica, registros de pós-venda, dados de irradiação solar por região (INMET/ANEEL).',
+      'E-mails e interações de suporte, dados de geração dos inversores via API, cadastro de instaladores parceiros.'
+    ],
+    box7:[
+      'ChatGPT / Claude API para geração de propostas; Make ou n8n para automação de fluxos; Sankhya ERP como base de dados.',
+      'Plataformas no-code: Zapier, Bubble ou Softr para interface; OpenAI Assistants API para chatbot; Google Looker Studio para dashboards.',
+      'LangChain para orquestração de agentes; Pinecone para base vetorial de conhecimento; WhatsApp Business API para comunicação.'
+    ]
+  };
+
+  /* ---- TOAST ---- */
+  function toast(msg, dur){
+    var t = document.getElementById('F_toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, dur||2800);
+  }
+
+  /* ---- AUTOSAVE ---- */
+  function autosave(){
+    clearTimeout(_at);
+    _at = setTimeout(function(){ _save(false); }, 1200);
+  }
+
+  /* ---- SAVE ---- */
+  function _save(notify){
+    var d = {
+      pname: document.getElementById('F_pname').value,
+      pauth: document.getElementById('F_pauth').value,
+      pemail: document.getElementById('F_pemail').value
+    };
+    IDS.forEach(function(id){ d[id] = document.getElementById(id).value; });
+    try {
+      localStorage.setItem(SK, JSON.stringify(d));
+      if(notify !== false) toast('&#10003; Dados salvos com sucesso!');
+    } catch(e) {
+      toast('Erro ao salvar. Verifique o armazenamento do navegador.');
+    }
+  }
+
+  /* ---- LOAD ---- */
+  function _load(){
+    try {
+      var raw = localStorage.getItem(SK);
+      if(!raw) return;
+      var d = JSON.parse(raw);
+      if(d.pname)  document.getElementById('F_pname').value  = d.pname;
+      if(d.pauth)  document.getElementById('F_pauth').value  = d.pauth;
+      if(d.pemail) document.getElementById('F_pemail').value = d.pemail;
+      IDS.forEach(function(id){ if(d[id]) document.getElementById(id).value = d[id]; });
+    } catch(e){}
+  }
+
+  /* ---- PDF / PRINT ---- */
+  function pdf(){
+    _save(false);
+    toast('Preparando PDF... aguarde.');
+    setTimeout(function(){ window.print(); }, 500);
+  }
+
+  /* ---- MODAL ---- */
+  function openModal(){
+    document.getElementById('F_mproj').value  = document.getElementById('F_pname').value;
+    document.getElementById('F_mauth').value  = document.getElementById('F_pauth').value;
+    document.getElementById('F_memail').value = document.getElementById('F_pemail').value;
+    document.getElementById('F_mbg').classList.add('open');
+  }
+  function closeModal(){
+    document.getElementById('F_mbg').classList.remove('open');
+  }
+  function saveModal(){
+    document.getElementById('F_pname').value  = document.getElementById('F_mproj').value;
+    document.getElementById('F_pauth').value  = document.getElementById('F_mauth').value;
+    document.getElementById('F_pemail').value = document.getElementById('F_memail').value;
+    closeModal();
+    _save(true);
+  }
+
+  /* ---- AI SUGGESTION ---- */
+  function ai(boxId, _type){
+    var btn = document.querySelector('[onclick="F.ai(\''+boxId+'\',\''+_type+'\')"]');
+    if(btn) { btn.disabled = true; btn.textContent = '⟳ Gerando...'; }
+    setTimeout(function(){
+      var list = SUGG[boxId] || [];
+      if(list.length === 0){ if(btn){btn.disabled=false;btn.innerHTML='&#10022; Sugestão AI';} return; }
+      var idx = (_aiIdx[boxId] || 0) % list.length;
+      _aiIdx[boxId] = idx + 1;
+      var ta = document.getElementById(boxId);
+      var existing = ta.value.trim();
+      ta.value = existing ? existing + '\n\n' + list[idx] : list[idx];
+      ta.dispatchEvent(new Event('input'));
+      ta.style.height = 'auto';
+      ta.style.height = ta.scrollHeight + 'px';
+      if(btn){ btn.disabled=false; btn.innerHTML='&#10022; Sugestão AI'; }
+      toast('&#10022; Sugestão inserida!', 2000);
+    }, 700);
+  }
+
+  /* ---- WIZARD ---- */
+  function _renderWiz(){
+    var s = STEPS[wizStep];
+    var total = STEPS.length;
+
+    // progresso
+    document.getElementById('F_wprog').style.width = ((wizStep+1)/total*100)+'%';
+    document.getElementById('F_wlabel').textContent = 'Etapa '+(wizStep+1)+' de '+total;
+    document.getElementById('F_wbdg').textContent = '\u25CF Etapa '+(wizStep+1);
+    document.getElementById('F_wttl').textContent = s.title;
+    document.getElementById('F_wsub').textContent = s.sub;
+
+    // sincroniza textarea do wizard com a do canvas
+    var canvasTa = document.getElementById(s.id);
+    var wizTa = document.getElementById('F_wta');
+    wizTa.placeholder = s.ph;
+    wizTa.value = canvasTa ? canvasTa.value : '';
+    document.getElementById('F_wchar').textContent = wizTa.value.length;
+
+    // painel esquerdo
+    var lft = document.getElementById('F_wleft');
+    var suggs = SUGG[s.id] || [];
+    var html = '<div class="wlcard"><h4>'+s.lTitle+'</h4><p>'+s.lDesc+'</p></div>';
+
+    // se há conteúdo em etapas anteriores, mostra contexto
+    var ctx = [];
+    for(var i=0; i<wizStep; i++){
+      var v = document.getElementById(STEPS[i].id).value.trim();
+      if(v) ctx.push({n:STEPS[i].num, t:STEPS[i].title, v:v});
+    }
+    if(ctx.length){
+      html += '<div class="wctxwarn">💡 Use o contexto das etapas anteriores para enriquecer esta resposta.</div>';
+      ctx.forEach(function(c){
+        html += '<div class="wlcard"><h4>Etapa '+c.n+': '+c.t+'</h4><p>'+c.v.substring(0,120)+(c.v.length>120?'...':'')+'</p></div>';
+      });
+    }
+
+    if(suggs.length){
+      html += '<div class="wslbl">Exemplos de resposta</div><div class="wslist">';
+      suggs.forEach(function(sg, i){
+        html += '<div class="wsitem'+(wizTa.value===sg?' ctx':'')+'" onclick="F._wsugg('+i+')" data-idx="'+i+'">'+sg+'</div>';
+      });
+      html += '</div>';
+    }
+    lft.innerHTML = html;
+
+    // botões dots
+    var dots = document.getElementById('F_wdots');
+    var dh = '';
+    STEPS.forEach(function(_, i){
+      dh += '<div class="wdot'+(i===wizStep?' ac':(document.getElementById(STEPS[i].id).value.trim()?' dn':''))+'" onclick="F._goStep('+i+')"></div>';
+    });
+    dots.innerHTML = dh;
+
+    // botões navegação
+    document.getElementById('F_wback').style.display = wizStep>0 ? '' : 'none';
+    document.getElementById('F_wnxt').style.display  = wizStep<total-1 ? '' : 'none';
+    document.getElementById('F_wfin').style.display  = wizStep===total-1 ? '' : 'none';
+  }
+
+  function _wsugg(idx){
+    var s = STEPS[wizStep];
+    var suggs = SUGG[s.id] || [];
+    var ta = document.getElementById('F_wta');
+    ta.value = suggs[idx] || '';
+    _syncWizToCanvas();
+    document.getElementById('F_wchar').textContent = ta.value.length;
+    _renderWiz();
+  }
+
+  function _syncWizToCanvas(){
+    var s = STEPS[wizStep];
+    var canvasTa = document.getElementById(s.id);
+    if(canvasTa){
+      canvasTa.value = document.getElementById('F_wta').value;
+      canvasTa.dispatchEvent(new Event('input'));
+    }
+  }
+
+  function openWiz(){
+    wizStep = 0;
+    document.getElementById('F_wizard').classList.remove('hide');
+    _renderWiz();
+  }
+
+  function closeWiz(){
+    _syncWizToCanvas();
+    _save(false);
+    document.getElementById('F_wizard').classList.add('hide');
+    toast('Canvas pronto! Preencha os campos diretamente.', 3000);
+  }
+
+  function next(){
+    _syncWizToCanvas();
+    if(wizStep < STEPS.length-1){ wizStep++; _renderWiz(); }
+  }
+
+  function prev(){
+    _syncWizToCanvas();
+    if(wizStep > 0){ wizStep--; _renderWiz(); }
+  }
+
+  function _goStep(i){
+    _syncWizToCanvas();
+    wizStep = i;
+    _renderWiz();
+  }
+
+  function wchr(){
+    var ta = document.getElementById('F_wta');
+    document.getElementById('F_wchar').textContent = ta.value.length;
+    _syncWizToCanvas();
+  }
+
+  /* ---- INIT ---- */
+  function init(){
+    _load();
+    // verifica se já tem dados salvos: se sim, não abre wizard automaticamente
+    try {
+      var raw = localStorage.getItem(SK);
+      var d = raw ? JSON.parse(raw) : {};
+      var hasData = IDS.some(function(id){ return d[id] && d[id].trim(); });
+      if(hasData){
+        document.getElementById('F_wizard').classList.add('hide');
+        toast('Dados restaurados automaticamente ✓', 3000);
+      } else {
+        _renderWiz();
+      }
+    } catch(e){
+      _renderWiz();
+    }
+
+    // sincroniza wizard textarea ao digitar
+    document.getElementById('F_wta').addEventListener('input', function(){
+      wchr();
+    });
+  }
+
+  // Expõe API pública
+  return {
+    save: function(){ _save(true); },
+    autosave: autosave,
+    pdf: pdf,
+    openModal: openModal,
+    closeModal: closeModal,
+    saveModal: saveModal,
+    ai: ai,
+    openWiz: openWiz,
+    closeWiz: closeWiz,
+    next: next,
+    prev: prev,
+    wchr: wchr,
+    toast: toast,
+    _wsugg: _wsugg,
+    _goStep: _goStep
+  };
+})();
+
+// Inicia ao carregar a página
+document.addEventListener('DOMContentLoaded', function(){
+  (function(){
+    // chama init interno via closure — precisamos expô-lo
+    var raw = localStorage.getItem('fotus_canvas_v5');
+    var IDS = ['box1','box2','box3','box4','box5','box6','box7'];
+    if(raw){
+      try{
+        var d = JSON.parse(raw);
+        ['F_pname','F_pauth','F_pemail'].forEach(function(fid, i){
+          var keys = ['pname','pauth','pemail'];
+          if(d[keys[i]]) document.getElementById(fid).value = d[keys[i]];
+        });
+        IDS.forEach(function(id){ if(d[id]) document.getElementById(id).value = d[id]; });
+        var hasData = IDS.some(function(id){ return d[id] && d[id].trim(); });
+        if(hasData){
+          document.getElementById('F_wizard').classList.add('hide');
+          var t = document.getElementById('F_toast');
+          t.textContent = 'Dados restaurados automaticamente ✓';
+          t.classList.add('show');
+          setTimeout(function(){ t.classList.remove('show'); }, 3000);
+          return;
+        }
+      }catch(e){}
+    }
+    // Nenhum dado salvo: renderiza wizard
+    F.openWiz();
+  })();
+});
+</script>
+</body>
+</html>
